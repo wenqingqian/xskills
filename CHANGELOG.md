@@ -1,5 +1,49 @@
 # Changelog
 
+## v0.12.0 (2026-11-03)
+
+- New active skill `x-humanize-zh`: a four-phase Chinese de-AI pipeline
+  (scan -> adjudicate -> rewrite -> verify) over pasted text or files,
+  fusing two MIT sources plus one new capability. Design decision: one
+  skill with an internal phased pipeline rather than three separate
+  skills or a workflow - same object, same trigger intent, same
+  delivery, and the two sources' conflicting postures (conservative
+  fidelity vs aggressive deletion) are resolved once under a single
+  constraint hierarchy instead of by the user sequencing three skills.
+- Fusion sources: Humanizer-zh (wenqingqian) contributes the
+  fidelity-first constraint hierarchy, the 31 edit checkpoints with
+  keep boundaries, file protection, and the delivery contract;
+  stop-slop-zh (VincentOld) contributes the detection vocabulary (12
+  phrase classes, 15 structural fingerprints), the rewrite moves, the
+  five-dimension rubric (demoted to an internal pass/rewrite gate -
+  scores are never shipped by default), and the genre caution list
+  (operationalized as the genre matrix gating rule families per genre).
+- New jargon capability (beyond both sources): candidate detection past
+  any fixed list via three signals (uncommon, non-colloquial register,
+  calqued/translationese) in Phase 1's semantic half, then context-rule
+  adjudication in Phase 2 - R1 legit-term keep (term doing
+  terminological work), R2 decoration replace (plain-word table),
+  R3 empty-claim flag-or-delete (never fabricate specifics), R4 register
+  match, R5 document-wide replacement consistency map, R6 protection
+  zones; a translationese rewrite table (calque -> native phrasing).
+- New `scripts/scan_zh.py` (ASCII source, stdlib only): loads the
+  pattern data from `references/zh/patterns.json` (14 categories with
+  replacement hints), masks fenced blocks and inline code before
+  matching, and computes structure statistics in code (tricolon by
+  clause shape, attributive chains, passive-marker density, monotone
+  sentence/paragraph rhythm, heading echo). `--list` prints the decoded
+  category table; JSON output with per-file hits and summary; exit 2
+  only on usage/IO/data errors.
+- Language policy exception (flagged for veto): verify-release [2] now
+  exempts `skills/*/references/zh/` from the no-Chinese scan. Chinese
+  working data (pattern tables, checkpoints, worked examples) is
+  unmaintainable as escape sequences; instructions (SKILL.md, GUIDE.md)
+  and scripts remain ASCII. Everything outside `references/zh/` still
+  fails the gate; t04 asserts both sides of the boundary.
+- SKILL.md at 126/150 lines; registry row, README layout + skills table
+  updated; new t12 (scanner behavior + gate boundary + structure
+  checks).
+
 ## v0.11.0 (2026-09-08)
 
 - `x-code-clean` gains a restatement delete taxonomy (all ②, from the

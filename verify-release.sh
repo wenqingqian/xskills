@@ -54,6 +54,11 @@ echo "[2] no Chinese in committed content"
 # python3 is already a gate dependency; BSD grep has no -P (a silent no-op), so
 # use python3 for the scan and fail loudly if it is unavailable.
 # Binary files (not decodable as UTF-8 text) are not "content" and pass.
+# Narrow exception (v0.12.0): skills/*/references/zh/ holds Chinese WORKING DATA
+# for Chinese-text skills (pattern tables, checkpoints, worked examples) — the
+# rule targets instruction/prose content (SKILL.md, GUIDE.md, scripts stay
+# ASCII); the data dirs are exempt so the data stays readable. Nothing outside
+# references/zh/ may carry CJK.
 while IFS= read -r f; do
   if ! python3 -c "import sys
 try:
@@ -67,6 +72,7 @@ sys.exit(1 if any('\u4e00' <= c <= '\u9fff' for c in text) else 0)" "$f" 2>/dev/
 done < <(find "$ROOT" -type f \
   -not -path "$ROOT/.git/*" \
   -not -path "$ROOT/AGENTSPACE/*" \
+  -not -path "$ROOT/skills/*/references/zh/*" \
   -not -path "*/__pycache__/*" \
   -not -name "*.pyc")
 

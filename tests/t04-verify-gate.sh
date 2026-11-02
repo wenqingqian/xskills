@@ -54,6 +54,15 @@ assert_output_contains "$OUT" "[fail]"
 assert_output_contains "$OUT" "Chinese found in: scratch-cn.txt"
 rm -f "$SB/repo/scratch-cn.txt"
 
+# --- negative 3b: Chinese inside skills/ but OUTSIDE references/zh/ fails ----
+# the v0.12.0 exemption is narrow: only skills/*/references/zh/ may carry CJK
+mkdir -p "$SB/repo/skills/x-tmp-passive"
+python3 -c "open('$SB/repo/skills/x-tmp-passive/cn.txt','w').write('\u4e2d\u6587\n')"
+OUT="$(gate)" || true
+assert_output_contains "$OUT" "[fail]"
+assert_output_contains "$OUT" "Chinese found in: skills/x-tmp-passive/cn.txt"
+rm -rf "$SB/repo/skills/x-tmp-passive"
+
 # --- negative 4: registry row without matching dir fails ---------------------
 printf '| x-ghost | passive | ghost skill |\n' >> "$SB/repo/SKILLS.md"
 OUT="$(gate)" || true
