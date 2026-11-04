@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.12.1 (2026-11-04)
+
+- `x-humanize-zh` description slimmed (~1,150 -> ~430 chars) in SKILL.md
+  frontmatter, SKILLS.md registry, and the README skills table. Rationale:
+  an explicit-only skill's description only has to win name/keyword
+  invocation and state one line of identity - the pipeline detail loads
+  with SKILL.md on invocation, so carrying it in the permanent
+  skill-list context is pure overhead (and risks host-side truncation).
+  Behavior unchanged.
+
 ## v0.12.0 (2026-11-03)
 
 - New active skill `x-humanize-zh`: a four-phase Chinese de-AI pipeline
