@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.12.2 (2026-12-01)
+
+- All seven active descriptions compressed under a new 256-char budget
+  (3980 -> 1708 chars, -57%). Rationale: an active description is a routing
+  label, not a manual - the `Explicit-only:` prefix template alone costs 119
+  chars, so 256 holds one keyword example plus one sentence and nothing more.
+  Thresholds (`<=50/72`), fan-out widths (5-10 files, at most 5 concurrent),
+  pipeline phases and guardrails all stay in the SKILL.md bodies, where they
+  were already the operative text; the only real loss is three of four
+  keyword examples per skill, so invocation needs the remaining phrase or the
+  skill name.
+- `verify-release.sh` [5] gains the budget gate: an active description over
+  256 chars or a passive one over 1024 chars fails the release. Length is
+  counted in code points via python3 (already a gate dependency), not bytes,
+  so a CJK passive description is not penalized for its encoding.
+- New `tests/t13-desc-budget.sh`: pristine pass, active overrun, a 300-char
+  description passing under the passive type (proves the allowance is
+  type-driven, not length-driven), and the passive overrun.
+- SKILLS.md and README.md descriptions are now byte-identical to the SKILL.md
+  frontmatter; the three copies were drifting hand-written variants that no
+  gate compared.
+
 ## v0.12.1 (2026-11-04)
 
 - `x-humanize-zh` description slimmed (~1,150 -> ~430 chars) in SKILL.md
