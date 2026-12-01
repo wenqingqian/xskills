@@ -1,6 +1,6 @@
 ---
 name: x-humanize-zh
-description: Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "x-humanize-zh", "humanize", "de-AI the Chinese text", "replace the jargon"); never auto-triggered. Rewrites Chinese text to read human-written: scan (fixed patterns + structure stats + jargon hunt), fidelity-first adjudication with genre gates, structural rewrite, residual verify; decorative jargon and translationese replaced, legitimate terms kept, facts and certainty preserved.
+description: Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "humanize"); never auto-triggered. Rewrite Chinese text to be human-written: scan, adjudicate, restructure, verify; jargon out, facts & certainty kept.
 ---
 
 # Humanize Chinese Text

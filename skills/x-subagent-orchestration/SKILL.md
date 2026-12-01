@@ -1,6 +1,6 @@
 ---
 name: x-subagent-orchestration
-description: Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "x-subagent-orchestration", "subagent orchestration", "use subagents", "delegate"); never auto-triggered. When invoked, apply default-to-delegate rules for the Agent tool: subagents absorb bulk reading/searching/test logs and well-specified implementation, the main agent stays thin. Uses only the built-in Explore (read-only) and general-purpose (everything else) subagents — no custom agents, no fallback chains.
+description: Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "use subagents"); never auto-triggered. Default-to-delegate Agent rules: subagents absorb bulk reading, search, test logs; built-in agents only.
 ---
 
 # Subagent Orchestration

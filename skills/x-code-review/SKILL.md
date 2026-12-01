@@ -1,6 +1,6 @@
 ---
 name: x-code-review
-description: Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "x-code-review", "review the code", "review this diff", "do a code review"); never auto-triggered. When invoked, conduct a multi-axis code review (correctness, readability, architecture, security, performance) of uncommitted changes or a git range using the dedicated code-review subagent cluster (major + sub-N + merger + executor pipeline), then apply approved fixes. Skip when changes are trivially small or the code just passed a review.
+description: Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "review"); never auto-triggered. Five-axis review (correctness, readability, architecture, security, performance) of a diff; apply approved fixes.
 ---
 
 # Code Review and Quality

@@ -1,6 +1,6 @@
 ---
 name: x-code-clean
-description: Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "x-code-clean", "clean up comments", "trim comments", "dead code", "unused code", "secrets"); never auto-triggered. When invoked, run three check categories over a natural-language scope ("this commit", "the whole repo", default: uncommitted changes): comment/text cleanup — a hard extraction pass (extract_comments.py enumerates every comment, docstring, and descriptive help-style string) plus a soft subagent fan-out (5–10 text files each, at most 5 concurrent) classifying them against the four tiers, deleting feedback-driven why-not residue, restatements and duplicates, experiment souvenirs, process narration, and secrets (whole-line delete); style checks (imports not at module top level, with exemption flags for legitimate inner imports); dead-code detection (module-level definitions never referenced in the repo, Python only). Report first; edit only after the user confirms.
+description: Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "comments"); never auto-triggered. Scan a scope (default: uncommitted) for comment residue, secrets, inner imports, unused Python defs; report first.
 ---
 
 # Code Cleanup

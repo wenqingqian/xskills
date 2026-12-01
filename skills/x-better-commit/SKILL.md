@@ -1,6 +1,6 @@
 ---
 name: x-better-commit
-description: Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "x-better-commit", "better commit", "improve the commit message", "write a commit message"); never auto-triggered. When invoked, draft or rewrite a git commit message — title and body — from the staged diff or an existing commit per the zero-context title rules (mandatory type prefix, one outcome with no clause joining or deliverable enumeration, no session-local shorthand, no meta-narration, <=50/72 chars) and the opt-in body rules (why over how, wrapped at 72, footer refs), then commit or amend; never splits an already-made commit. Skip for throwaway WIP snapshots the user explicitly wants committed fast.
+description: Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "better commit"); never auto-triggered. Draft or rewrite a commit title+body from the staged diff or a commit, then commit or amend.
 ---
 
 # Better Commit Messages

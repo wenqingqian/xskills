@@ -6,10 +6,14 @@ A repository that manages personal [ZCode](https://z.ai) skills and packages the
 
 Every skill is registered in one file — [`SKILLS.md`](SKILLS.md) — with its name, type, and description:
 
-| Type | Invocation | Description format |
-| --- | --- | --- |
-| passive | Agent auto-triggers by judging the description | `x-<name>`: plain functional description |
-| active | User explicitly invokes by name or keyword; never auto-triggered | `x-<name>`: `Explicit-only:` prefix template + functional description |
+| Type | Invocation | Description format | Desc budget |
+| --- | --- | --- | --- |
+| passive | Agent auto-triggers by judging the description | `x-<name>`: plain functional description | <= 1024 chars |
+| active | User explicitly invokes by name or keyword; never auto-triggered | `x-<name>`: `Explicit-only:` prefix template + functional description | <= 256 chars |
+
+`verify-release.sh` enforces both budgets: an active description is a routing
+label (the prefix template alone costs 119 chars), a passive one is the text the
+agent matches against, so only it gets the larger allowance.
 
 All skill names start with the `x-` prefix.
 
@@ -57,13 +61,13 @@ xskills/
 
 | name | type | description | usage |
 | --- | --- | --- | --- |
-| x-better-commit | active | Explicit-only: draft or rewrite a git commit message (title + body) from the staged diff or an existing commit — one-outcome type-prefixed title a repo-only reader can parse, opt-in why-over-how body — then commit or amend | `x-better-commit`; `x-better-commit --amend`; `x-better-commit <rev>` |
-| x-code-clean | active | Explicit-only: three check categories over a natural-language scope ("this commit", "the whole repo", default uncommitted changes): comment cleanup fanned out to parallel read-only subagents (5–10 text files each; four tiers over comments, docstrings, descriptive help-style strings, doc prose report-only; deletes why-not residue, date stamps, skill/session citations), style checks (imports not at module top level), dead-code detection (never-referenced module-level defs, Python only); findings verified and reported before any edit | `x-code-clean [scope in natural language]` |
-| x-code-review | active | Explicit-only: multi-axis code review of uncommitted changes using the code-review subagent cluster (major + sub-N + merger + executor), then apply approved fixes | `x-code-review`; `x-code-review --range <start>..HEAD` |
-| x-grilling | active | Explicit-only: interview the user relentlessly about a plan, decision, or idea until a shared understanding is reached | `x-grilling <topic>` |
-| x-humanize-zh | active | Explicit-only: rewrites Chinese text to read human-written - scan (fixed patterns + structure stats + jargon hunt), fidelity-first adjudication with genre gates, structural rewrite, residual verify; decorative jargon and translationese replaced, legitimate terms kept, facts and certainty preserved | `x-humanize-zh [pasted text or files]` |
-| x-skills | active | Explicit-only: workbench listing this plugin's skills with descriptions and usage | `x-skills`; `x-skills --usage <name>` |
-| x-subagent-orchestration | active | Explicit-only: default-to-delegate rules for the Agent tool (bulk reading/search/tests to subagents); built-in Explore / general-purpose only | `x-subagent-orchestration` |
+| x-better-commit | active | Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "better commit"); never auto-triggered. Draft or rewrite a commit title+body from the staged diff or a commit, then commit or amend. | `x-better-commit`; `x-better-commit --amend`; `x-better-commit <rev>` |
+| x-code-clean | active | Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "comments"); never auto-triggered. Scan a scope (default: uncommitted) for comment residue, secrets, inner imports, unused Python defs; report first. | `x-code-clean [scope in natural language]` |
+| x-code-review | active | Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "review"); never auto-triggered. Five-axis review (correctness, readability, architecture, security, performance) of a diff; apply approved fixes. | `x-code-review`; `x-code-review --range <start>..HEAD` |
+| x-grilling | active | Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "grill me"); never auto-triggered. Interview the user relentlessly about a plan, decision or idea until shared understanding is reached. | `x-grilling <topic>` |
+| x-humanize-zh | active | Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "humanize"); never auto-triggered. Rewrite Chinese text to be human-written: scan, adjudicate, restructure, verify; jargon out, facts & certainty kept. | `x-humanize-zh [pasted text or files]` |
+| x-skills | active | Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "show skills"); never auto-triggered. List this plugin's skills with a one-line description each; --usage <name> shows one skill. | `x-skills`; `x-skills --usage <name>` |
+| x-subagent-orchestration | active | Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "use subagents"); never auto-triggered. Default-to-delegate Agent rules: subagents absorb bulk reading, search, test logs; built-in agents only. | `x-subagent-orchestration` |
 
 ## Development Process
 

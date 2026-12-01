@@ -1,6 +1,6 @@
 ---
 name: x-skills
-description: Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "x-skills", "list my skills", "show skills", "what skills do I have"); never auto-triggered. When invoked, list the skills belonging to the xskills plugin with a short description of each; with `--usage <name>`, show the invocation parameters of one skill.
+description: Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "show skills"); never auto-triggered. List this plugin's skills with a one-line description each; --usage <name> shows one skill.
 ---
 
 # x-skills Workbench

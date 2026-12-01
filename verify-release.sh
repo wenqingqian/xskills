@@ -125,6 +125,8 @@ while IFS= read -r f; do
   fi
   # classification contract: active rows must carry Explicit-only in description,
   # passive rows must NOT carry it; registry type must be a valid value.
+  # desc budget: active <= 256 chars (routing label, prefix template eats ~half),
+  # passive <= 1024 chars (the description is the auto-trigger match target).
   # ENVIRON instead of -v: -v processes backslash escapes (repo script discipline).
   desc="$(awk '/^description:/{sub(/^description:[ \t]*/,""); print; exit}' "$f" 2>/dev/null || true)"
   type="$(n="$name" awk '$1=="|" && $2==ENVIRON["n"] {print $4}' "$REG" 2>/dev/null | tr -d ' ')"
@@ -145,6 +147,20 @@ while IFS= read -r f; do
         issues=$((issues+1))
       fi ;;
   esac
+  # character count (not bytes): python3 is already a gate dependency and counts
+  # UTF-8 code points correctly regardless of the shell locale.
+  dlimit=0
+  case "$type" in
+    active) dlimit=256 ;;
+    passive) dlimit=1024 ;;
+  esac
+  if [ "$dlimit" -gt 0 ]; then
+    dlen="$(D="$desc" python3 -c 'import os; print(len(os.environ["D"]))' 2>/dev/null || echo "")"
+    if [ -n "$dlen" ] && [ "$dlen" -gt "$dlimit" ]; then
+      echo "  [issue] $dir: description $dlen chars > $dlimit ($type budget)"
+      issues=$((issues+1))
+    fi
+  fi
 done < <(find "$ROOT/skills" -name 'SKILL.md' -not -path "*/__pycache__/*")
 
 # every registry row must have a matching skills/<x-name>/SKILL.md
