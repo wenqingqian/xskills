@@ -4,7 +4,7 @@ Rule: a line carrying a credential-shaped value — IP address, cloud/API
 token, private key material, a ``password=/token:`` style assignment with a
 literal-looking value — is a finding.  In comments and documentation text
 the remedy is deleting the whole line (a line that carried a secret is not
-trusted to keep); hits on code lines are reported as flags for the user to
+trusted to keep). Hits on code lines are reported as flags for the user to
 decide, since removing them can change behavior.
 
 This checker is the hard half of a dual pass: high-precision regexes with a
@@ -14,7 +14,7 @@ topology descriptions — that is the subagent soft pass's job (GUIDE.md).
 Generic long-hex blobs are also out of scope on purpose: git SHAs and
 checksums make the false-positive cost higher than the recall gain.
 
-Exemptions are reported as flags, never hidden (checkers only find; the
+Exemptions are reported as flags, never hidden (checkers only find, the
 user decides):
 
 - ``loopback``: 127.0.0.0/8, 0.0.0.0, ::1
@@ -70,7 +70,7 @@ def _ipv4_finding_flags(value):
 
     Shape-only detection cannot tell a version string (2.6.32.5) from an
     address — those stay findings (over-reporting is the safe direction
-    for a secrets check; the agent verifies before reporting).
+    for a secrets check. The agent verifies before reporting).
     """
     octets = value.split(".")
     if any(not o.isdigit() or int(o) > 255 for o in octets):

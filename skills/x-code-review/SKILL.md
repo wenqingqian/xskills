@@ -1,9 +1,23 @@
 ---
 name: x-code-review
-description: Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "review"); never auto-triggered. Five-axis review (correctness, readability, architecture, security, performance) of a diff; apply approved fixes.
+description: DEPRECATED: do not use or invoke. Retired skill, kept as an archive only. The former five-axis review description is preserved in the body.
 ---
 
-# Code Review and Quality
+# DEPRECATED — Code Review and Quality
+
+**Do not use this skill.** It is retired: do not invoke it by name or keyword,
+do not auto-trigger it, and do not follow the pipeline described below. For
+comment and text cleanup use `x-code-clean`. The `code-reviewer-*` subagent
+cluster this skill routed to is no longer part of the process.
+
+The retired instructions stay below, otherwise unedited, so the process can be
+restored if the decision reverses.
+
+## Former description (verbatim, kept for restore)
+
+> Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "review"); never auto-triggered. Five-axis review (correctness, readability, architecture, security, performance) of a diff; apply approved fixes.
+
+## Retired instructions (do not follow)
 
 Multi-dimensional code review with quality gates. Every change gets reviewed
 before merge — no exceptions. Five axes: correctness, readability,

@@ -1,6 +1,6 @@
 ---
 name: x-grilling
-description: Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "grill me"); never auto-triggered. Interview the user relentlessly about a plan, decision or idea until shared understanding is reached.
+description: Active-invocation skill. Never auto-triggered, invoked only when the user names it. The skill body carries purpose and keywords.
 ---
 
 # Grilling
@@ -18,3 +18,7 @@ etc.), look it up rather than asking me. The decisions, though, are mine —
 put each one to me and wait for my answer.
 
 Do not act on it until I confirm we have reached a shared understanding.
+
+## Former description (moved out of the frontmatter)
+
+> Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "grill me"); never auto-triggered. Interview the user relentlessly about a plan, decision or idea until shared understanding is reached.

@@ -1,6 +1,6 @@
 ---
 name: x-subagent-orchestration
-description: Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "use subagents"); never auto-triggered. Default-to-delegate Agent rules: subagents absorb bulk reading, search, test logs; built-in agents only.
+description: Active-invocation skill. Never auto-triggered, invoked only when the user names it. The skill body carries purpose and keywords.
 ---
 
 # Subagent Orchestration
@@ -86,3 +86,7 @@ implement against your spec, never against each other's in-flight work.
 - If a reply is thin, ask the same agent for the missing piece instead of
   redoing its work.
 - If a subagent's claim contradicts your context, your context wins.
+
+## Former description (moved out of the frontmatter)
+
+> Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "use subagents"); never auto-triggered. Default-to-delegate Agent rules: subagents absorb bulk reading, search, test logs; built-in agents only.

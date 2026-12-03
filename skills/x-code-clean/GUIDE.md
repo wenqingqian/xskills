@@ -3,10 +3,10 @@
 Full standards behind `SKILL.md`: the core rule's edge cases, the
 recognizable feedback-driven phrasing, the delete taxonomy (every
 restatement shape), the compress rules, the example keep rule, the
-secrets rule, the cross-file reference cases, the subagent spawn
-template, the descriptive-string whitelist, the dead-code caveats, and
-the pitfalls. Read this before classifying comments when the case is
-not obvious.
+secrets rule, the semicolon rule, the cross-file reference cases, the
+subagent spawn template, the descriptive-string whitelist, the dead-code
+caveats, and the pitfalls. Read this before classifying comments when the
+case is not obvious.
 
 ## The core rule in detail
 
@@ -62,26 +62,26 @@ the history — and goes ② even when every word is accurate:
   can re-derive from the line itself in seconds is narration. Delete.
 - **Signature restatement** — `Args/Returns` entries that mirror the
   parameter name, type annotation, or return type (`x (int): the x
-  value`). Delete the mirrors; keep only non-obvious semantics — units,
+  value`). Delete the mirrors. Keep only non-obvious semantics — units,
   bounds, side effects, failure modes, invariants the type cannot
   express.
 - **Duplication across levels** — the same mechanism explained at
   module, class, function, and inline level. One mechanism gets **one
-  canonical location**: normally the definition site's docstring; a
-  module docstring only for module-wide contracts; call sites make do
+  canonical location**: normally the definition site's docstring. A
+  module docstring only for module-wide contracts. Call sites make do
   with the function name or a one-line pointer. Keep the most
   authoritative copy, delete the rest — copies rot differently and the
   reader cannot tell which one is live.
 - **Assert/raise preamble** — prose in front of the line that already
   enforces the constraint (`# make sure n is positive` over
   `assert n > 0`): the executable form cannot rot, the prose copy does.
-  Delete the preamble; the reverse move is unchanged — a real
+  Delete the preamble. The reverse move is unchanged — a real
   restriction with no assert gets an assert, not a comment.
 - **Experiment souvenirs** — values observed during one run: GPU count,
   rank, loss, tensor shapes, memory, wall time, config values,
-  "reported failure". Delete the observation; keep the generalized
+  "reported failure". Delete the observation. Keep the generalized
   failure mechanism it pointed at ("wider group → mismatched vocab
-  shards all-reduce" stays; "failed on 8 GPUs, TP=2, loss 3.2" goes).
+  shards all-reduce" stays. "failed on 8 GPUs, TP=2, loss 3.2" goes).
   Same rule as the counter-examples of the example keep rule below.
 - **Process/history narration** — prototype, future implementation,
   added during review, date stamps, skill/session references,
@@ -90,13 +90,13 @@ the history — and goes ② even when every word is accurate:
   live-obligation dates stay, as before).
 - **Table-of-contents docstrings** — a module docstring enumerating the
   file's functions, classes, or steps. The symbol table and the IDE are
-  the TOC; the prose copy drifts on the first refactor → delete. The
-  module keeps its one-line purpose statement; a reading-order
+  the TOC. The prose copy drifts on the first refactor → delete. The
+  module keeps its one-line purpose statement. A reading-order
   walkthrough survives only where the order is genuinely non-linear
   (rare — when in doubt, delete).
 - **Maintenance imperatives** — "when adding a method later, forward it
   here too", "remember to update this list". Ritual instructions to
-  future maintainers delete; a real obligation is expressed as a stable
+  future maintainers delete. A real obligation is expressed as a stable
   invariant or an automated check (assert/test/lint), which cannot be
   forgotten. Boundary against kept provenance: a named obligation
   between two concrete artifacts (vendored "sync on update", a verified
@@ -119,10 +119,10 @@ shapes:
   modes). Mirrored signature details go (② above).
 - **Design notes**: constraint + consequence, nothing else. Backstory
   and repeated derivations delete ("we first did Y, then discussed X"
-  is process narration); "wider group → elementwise all-reduce of
+  is process narration). "wider group → elementwise all-reduce of
   mismatched vocab shards" is the whole note.
 - **Algorithm examples**: exactly one macro example explaining the
-  generic mapping (keep rule below); further variants of the same
+  generic mapping (keep rule below). Further variants of the same
   mapping delete.
 - **Provenance**: only sources with a real sync obligation stay.
 - **One canonical location per mechanism**: after the delete pass,
@@ -132,7 +132,7 @@ shapes:
 
 ## Examples: the two-condition keep rule
 
-An example in a comment survives only in one of two shapes; everything
+An example in a comment survives only in one of two shapes. Everything
 else — and every doubt — deletes (②). The sharper question behind the
 rule: is the example a property of this code, or a souvenir of a run?
 
@@ -151,15 +151,15 @@ A warning whose only evidence is a past run deletes outright.
 warning's clothes — the observation does not make the code dangerous,
 the config drifts, and no future reader can re-run yesterday's
 experiment. An OOM note earns its place only on a kernel/function whose
-memory footprint genuinely is a problem; everywhere else it is exactly
+memory footprint genuinely is a problem. Everywhere else it is exactly
 the over-commenting this skill removes.
 
 ### Keep ② — macro examples
 
 A kept example lives above one experiment's scope: it demonstrates a
 mapping, algorithm, or structure (index math, a layout, a protocol
-exchange) to aid understanding; its numbers are placeholders written
-relatively ("TP member 0/1", not "rank 2/rank 3"); it never frames
+exchange) to aid understanding. Its numbers are placeholders written
+relatively ("TP member 0/1", not "rank 2/rank 3"). It never frames
 itself as "under config X". The moment the example is confined to one
 experiment or run, it is a test-instance citation, not teaching
 material → delete.
@@ -177,8 +177,8 @@ If the code genuinely only works under a specific config, express the
 restriction with an `assert` — it executes, fails loudly, and cannot
 rot — and keep at most one short pointer comment. A comment that merely
 *claims* a restriction is the worst option: unenforced and stale.
-(Check that the assert exists before deleting a config-citing comment;
-if the restriction is real but unasserted, the fix is to add the
+(Check that the assert exists before deleting a config-citing comment.
+If the restriction is real but unasserted, the fix is to add the
 assert, not to keep the comment.)
 
 ## Secrets and sensitive values (hard checker + soft pass)
@@ -209,7 +209,7 @@ Exemptions are reported as flags, never hidden: `loopback` (127.0.0.0/8,
 
 Known noise, handled at verification: the checker is shape-only, so any
 4-octet number is IP-shaped — a version number ("bumped to 2.6.32.5")
-is the classic false positive. Verify the line's context; drop proven
+is the classic false positive. Verify the line's context. Drop proven
 version strings and account for the drop in the report summary
 ("dropped N known-noise hits") so nothing disappears silently.
 
@@ -218,10 +218,55 @@ text does not scrub git history (an already-pushed secret needs history
 rotation outside this skill), and note that for a live credential
 deletion is not remediation — the credential needs rotating.
 
+## Punctuation: the semicolon rule (hard checker + soft pass)
+
+Comments, docstrings, and descriptive strings are prose, and prose in code
+needs only commas and periods. A semicolon appears when the writer packed
+two clauses onto one line, which is exactly the compression this skill
+deletes. Read it as a signal that the line has a problem, not as a
+punctuation nit.
+
+The two verdicts, in practice:
+
+- **Split (③)** — both clauses carry real content, so make them two short
+  sentences. `# retry on 429; backoff is capped at 30s` becomes
+  `# Retry on 429. Backoff is capped at 30s.`
+- **Delete (②)** — the second clause restates the code or is residue.
+  `help="batch size; not dynamic batching — OOM in early tests"` loses
+  everything after the semicolon: `help="batch size."`
+
+Both verdicts remove the semicolon. A rewrite that keeps it (one joined
+pair becoming another) has fixed nothing, so the writing rule for every
+replacement is plain: never introduce a semicolon. Deleting the weaker
+clause beats two sentences, and two sentences beat one joined pair.
+
+`no-semicolon` enumerates every hit in comment text, one finding per line
+with a hit count, and catches both the ASCII and the fullwidth form. It
+scans the extractor's comment-language extensions only. Markdown and other
+doc prose are judged in the soft pass, report-only, like every other doc
+finding.
+
+Exemptions (reported with the flag, never hidden):
+
+- `code-sample` — the semicolon is syntax in quoted code: a backtick span,
+  a fenced block, or a code statement opening right after it
+  (`foo(); bar()`). Do not rewrite the sample. The flag stays narrow on
+  purpose: a closing paren or a number before a semicolon is ordinary prose,
+  so it is not treated as code, and a missed sample only means the line gets
+  judged like any other hit.
+- Semicolons in program code are out of scope entirely. A statement
+  terminator in C/JS/Go, or the rare Python multi-statement line, is code,
+  and this skill never edits code.
+
+Two report notes. A hit on a line already marked ② (residue) is deleted
+with its line, so no split edit is proposed. A hit inside a docstring edit
+appears in the replacement text, so the user sees the semicolon-free final
+sentence before approving it.
+
 ## Dates and process/skill citations
 
 Git blame answers "when was this written / who last touched it" permanently
-and accurately; the commit message answers "why" (that is what x-better-
+and accurately. The commit message answers "why" (that is what x-better-
 commit's body rules are for). A comment copy of either does not stay
 current and reads as noise, so both go by ②:
 
@@ -230,7 +275,7 @@ current and reads as noise, so both go by ②:
   false.
 - Skill/session references — "modified per x-grilling", "applied the
   code-review suggestion", "based on this morning's agent session" —
-  delete. Future readers cannot resolve which conversation that was; the
+  delete. Future readers cannot resolve which conversation that was. The
   process history lives in git blame and the commit body. The same rule
   covers process narration in every other shape — "prototype", "future
   implementation", "added during review", plan/iteration/exp citations
@@ -246,7 +291,7 @@ Exceptions (keep, ④):
   downgrade rots distributed training" → delete the attribution, keep
   "no try/except here — a silent downgrade rots distributed training",
   and re-judge that sentence on its own merits (concrete in-code
-  consequence → stays as a design note; bare "we don't use X" → ①).
+  consequence → stays as a design note. Bare "we don't use X" → ①).
 
 ## References to other files / projects / repos
 
@@ -258,7 +303,7 @@ Keep (tier ④) — the reference is load-bearing here:
 
 - Vendored/ported-code provenance: "copied from upstream
   `megatron/core/foo.py`, sync on update" — deleting it severs the sync
-  obligation; nobody will know to re-check upstream.
+  obligation. Nobody will know to re-check upstream.
 - External spec/format contracts: "layout follows RFC 1234 §3" — the reader
   cannot interpret this file correctly without it.
 - In-repo sync pointers: "must stay in sync with `a/b.py`" — but only after
@@ -276,7 +321,7 @@ Delete (tier ②) — the reference constrains nothing here:
   instead of deleting.)
 
 Verify every in-repo reference against the working tree before classifying
-(check the file exists; if it names a symbol, grep the symbol). External
+(check the file exists. If it names a symbol, grep the symbol). External
 references cannot be verified — judge necessity only, and when in doubt ask
 the user rather than silently keeping.
 
@@ -315,7 +360,7 @@ Two guardrails, because unlike a comment a string is runtime content:
   explain why. Their audience is the running program's user, not the
   code reader.
 - **Report the blast radius.** Every proposed edit is annotated
-  "changes runtime output (CLI help / docs)"; the user confirms with
+  "changes runtime output (CLI help / docs)". The user confirms with
   that in view.
 
 Non-whitelisted names, dict values (`{"help": "..."}`), and interpolated
@@ -329,12 +374,12 @@ subagents judge.
 
 - Hard: run `changed_lines.py` (range/uncommitted modes), then
   `extract_comments.py --files <scope files> --lines-json -` (pipe the
-  JSON in; whole-repo mode omits the flag). Every comment, docstring,
+  JSON in, whole-repo mode omits the flag). Every comment, docstring,
   and descriptive string in scope is now enumerated.
-- Soft: partition the scope files 5–10 per subagent by size (default 8;
+- Soft: partition the scope files 5–10 per subagent by size (default 8,
   large code files fewer, small configs/docs more) — the partition count
   may exceed the concurrency cap. Spawn **at most 5 read-only `Explore`
-  subagents at once**, in parallel; keep the remaining partitions queued
+  subagents at once**, in parallel. Keep the remaining partitions queued
   and spawn the next one each time a running subagent finishes (collect
   and verify its findings before moving on). Give each a self-contained
   prompt of this shape:
@@ -344,46 +389,51 @@ subagents judge.
 > `changed_lines.py`, range/working-tree modes only>.
 > The extraction pass already enumerated the comment candidates in your
 > files (JSON below). Classify EVERY listed item — the list is the
-> coverage floor; you may not skip entries — and additionally sweep the
+> coverage floor. You may not skip entries — and additionally sweep the
 > files for text extraction cannot see (doc prose, comment-like
 > constructs it misses) and for unstructured secrets (internal
-> hostnames, topology, usernames; structured IPs/tokens are the
+> hostnames, topology, usernames. Structured IPs/tokens are the
 > checker's job — still report anything you see).
 > First read <skill-dir>/GUIDE.md, then classify:
-> - Four tiers: ① why-not residue → delete; ② citation/metadata residue
+> - Four tiers: ① why-not residue → delete. ② citation/metadata residue
 >   (test-instance values, date stamps, skill/session references,
->   cross-file asides, dangling pointers) → delete; ③ over-long prose →
->   compress to the factual core; ④ non-obvious what/why, interface
+>   cross-file asides, dangling pointers) → delete. ③ over-long prose →
+>   compress to the factual core. ④ non-obvious what/why, interface
 >   contracts, provenance, dividers, license headers → keep.
 > - Restatements (code narration, signature mirrors, level duplicates,
 >   assert/raise preambles, TOC docstrings, maintenance imperatives,
->   experiment souvenirs) → delete; one mechanism keeps one canonical
->   location; public docstrings compress to purpose + non-obvious
+>   experiment souvenirs) → delete. One mechanism keeps one canonical
+>   location. Public docstrings compress to purpose + non-obvious
 >   semantics.
-> - Secrets: a hit in a comment → propose deleting the whole line; in a
+> - Secrets: a hit in a comment → propose deleting the whole line. In a
 >   descriptive string → the carrying line, annotated "changes runtime
->   output"; on a code line → report-only. Loopback/doc-range addresses
+>   output". On a code line → report-only. Loopback/doc-range addresses
 >   are reported with their flags, never hidden.
+> - Semicolons: a comment, docstring, or help string carrying one is a
+>   rewrite signal. Split it into two sentences, or delete the weaker
+>   clause. Replacement text never contains a semicolon. Quoted code is
+>   flagged code-sample: report it as exempted and never rewrite the
+>   sample.
 > - Examples: kept only as pitfall notes (hazard intrinsic to this code,
 >   assert unsuitable) or macro examples (above one experiment's scope,
 >   relative placeholder numbers). Experiment results/data delete.
 > - Descriptive strings: a plain string bound to help/description/doc/
 >   \_\_doc\_\_/epilog/usage/title/comment/note/notes/summary/about gets
->   the same tiers; raise/print/log messages and prompts are functional —
+>   the same tiers. Raise/print/log messages and prompts are functional —
 >   never propose touching them.
 > - Doc prose (md/rst body text) is report-only: list findings, never
 >   present them as ready-to-apply.
 >
 > Report ONLY: per finding — file, line, tier, original text (abridged),
-> proposed replacement (verbatim compression for ③); then one
+> proposed replacement (verbatim compression for ③). Then one
 > kept-summary line per file. No edits. "Clean" is a valid per-file
 > result.
 
 Subagents only find. Before a finding enters the report, the main agent
 greps the cited text at the cited location — a subagent's file:line is a
-claim, not a fact; fix or drop mismatches. The session-context review
-(what was just built, what awaits its caller) stays with the main agent;
-subagents cannot do it.
+claim, not a fact. Fix or drop mismatches. The session-context review
+(what was just built, what awaits its caller) stays with the main agent.
+Subagents cannot do it.
 
 ## Dead-code findings (the `dead-code` checker)
 
@@ -401,12 +451,12 @@ script:
   (`main`), `test-only` (only tests reference it — maybe production code
   lost its caller, maybe a test helper), `dynamic-ref` (name appears in a
   string literal — getattr/registry lookup).
-- Unflagged findings are the strong candidates; still verify once.
+- Unflagged findings are the strong candidates. Still verify once.
 - Deleting a dead function can orphan its private helpers (they were
   referenced only by it). After applying deletions, re-run `checks.py` once
   to catch the cascade.
 - Only Python is supported. Do not hand-roll dead-code analysis for other
-  languages; say the category does not cover them.
+  languages. Say the category does not cover them.
 
 ## Inner-import findings (the `no-inner-import` checker)
 
@@ -422,12 +472,12 @@ The six structural signals and their real-code shapes:
   silent fallback (set to None, log, pass). The handler does NOT raise.
 - `lazy-activation` — two shapes: (a) `except ImportError:` that raises
   an actionable error (`raise RuntimeError("pip install pkg[extra]")`) —
-  the feature is opt-in and fails with instructions when absent; (b) a
+  the feature is opt-in and fails with instructions when absent, and (b) a
   lazy-contract keyword ("lazy", "on demand", "optional dep",
   "deferred import", "not require") in the module or enclosing
   docstring — e.g. a gated `from sga.runtime import build_engine` in a
   module whose docstring says "stock runs must not require it". The
-  keyword match is a heuristic; read the actual contract before
+  keyword match is a heuristic. Read the actual contract before
   accepting the exemption.
 - `test-local` — the file is a test (`tests/`, `test_*.py`,
   `conftest.py`), where function-level imports are idiom, or the import
@@ -439,13 +489,13 @@ The six structural signals and their real-code shapes:
   current module back. Typical shape: a callback/re-entry boundary —
   `runtime.py` importing the host framework inside a function because
   the framework calls back into this package via
-  `extra_args_provider`-style hooks; a top-level import would deadlock
+  `extra_args_provider`-style hooks. A top-level import would deadlock
   the interpreter at startup.
 - `heavy-deferral` — a heavy third-party package (torch / transformers /
-  triton family; the list is a constant in the checker, extend it there)
+  triton family, the list is a constant in the checker, extend it there)
   imported inside a CLI entry (`main`/`cli` function, `__main__.py`, or
   the `if __name__ == "__main__"` guard) to keep startup fast.
-- `typing-only` — inside a module-level `if TYPE_CHECKING:` block;
+- `typing-only` — inside a module-level `if TYPE_CHECKING:` block, so it
   never executes at runtime.
 
 What the checker cannot decide (verify before reporting):
@@ -453,7 +503,7 @@ What the checker cannot decide (verify before reporting):
 - External-target cycles: `circular-guard` resolves only in-repo
   targets. A function-level import of an external framework at a
   callback boundary is a circular-guard suspect — annotate it as such
-  instead of proposing a hoist; confirm by checking whether the
+  instead of proposing a hoist. Confirm by checking whether the
   framework imports this package back (docs, plugin contract, or the
   callback wiring in this repo).
 - Docstring semantics: a keyword hit is not a contract. If the
@@ -462,7 +512,7 @@ What the checker cannot decide (verify before reporting):
 - The alias-in-string signal can fire on unrelated prose mentioning
   `alias.` — check the string is a patch target.
 - Signals compose (a heavy import inside try/except gets several
-  flags); all of them are shown, in checker order.
+  flags). All of them are shown, in checker order.
 
 Never invent an exemption the checker did not signal — same discipline
 as dead-code: the report lists it, the user decides.
@@ -471,14 +521,14 @@ as dead-code: the report lists it, the user decides.
 
 - Do not "improve" tier-④ comments just to look busy — a good review changes
   little. Keeping ~90% unchanged is the healthy outcome.
-- Canonical-location default: the definition site wins; module docstrings
+- Canonical-location default: the definition site wins. Module docstrings
   carry only module-wide contracts. Name the site you kept in the report
   so the user can veto the choice.
 - The extraction list is the coverage floor: classifying every listed item
   is mandatory, and the soft sweep may add findings but never subtract
   items. An item you judge fine still belongs in the kept summary.
 - Secret findings on code lines stay report-only — do not edit functional
-  strings or configs to "help"; removal can change behavior, the user
+  strings or configs to "help". Removal can change behavior, the user
   decides. And deletion is not remediation: flag live credentials for
   rotation and say that git history is not scrubbed.
 - Long docstrings are not automatically bad: file-format contracts (e.g.
@@ -491,4 +541,4 @@ as dead-code: the report lists it, the user decides.
 - Doc-prose findings stay advisory even when everything else is
   pre-approved: docs are edited item by item, with explicit approval.
 - Checkers report, they do not judge: never drop a finding because you
-  can imagine a justification. The report lists it; the user decides.
+  can imagine a justification. The report lists it. The user decides.

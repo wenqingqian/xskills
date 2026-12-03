@@ -13,10 +13,10 @@ Output JSON:
   - "files": added line numbers per modified file — review only these lines
   - "whole": files created in the range / untracked files — review entire
 
-Range mode assumes the working tree matches <end>; line numbers refer to
+Range mode assumes the working tree matches <end>. Line numbers refer to
 that snapshot, not to a drifted working tree.
 
-Text detection: known binary extensions are excluded outright; anything
+Text detection: known binary extensions are excluded outright. Anything
 else passes a null-byte sniff of its first 8 KB (from the end commit's
 blob in range mode, the working tree otherwise).
 """
@@ -27,7 +27,7 @@ import re
 import subprocess
 import sys
 
-# Extensions unlikely to carry reviewable text; always skipped.
+# Extensions unlikely to carry reviewable text. Always skipped.
 BINARY_EXTENSIONS = {
     ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico", ".bmp",
     ".pdf", ".zip", ".gz", ".tar", ".bz2", ".xz", ".7z", ".zst",
@@ -44,7 +44,7 @@ def _git(args):
 
 
 def _git_out(args):
-    """Run git and return stdout; a git failure is a hard error — an
+    """Run git and return stdout. A git failure is a hard error — an
     invalid range must fail loudly, not yield an empty result."""
     r = subprocess.run(args, capture_output=True, text=True, check=False)
     if r.returncode != 0:
@@ -138,7 +138,7 @@ def scan(diff_range=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--range", help="git commit range, e.g. abc123..HEAD; "
+    ap.add_argument("--range", help="git commit range, e.g. abc123..HEAD. "
                     "omit for uncommitted changes")
     args = ap.parse_args()
     print(json.dumps(scan(args.range), ensure_ascii=False, indent=1))

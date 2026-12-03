@@ -1,6 +1,6 @@
 # xskills
 
-A repository that manages personal [ZCode](https://z.ai) skills and packages them into a ZCode plugin for unified management. Every skill is strictly classified as **passive** (the agent auto-triggers it via the description) or **active** (explicit invocation only).
+A repository that manages personal [ZCode](https://z.ai) skills and packages them into a ZCode plugin for unified management. Every skill is strictly classified as **passive** (the agent auto-triggers it via the description), **active** (explicit invocation only), or **deprecated** (retired, never invoked, kept as an archive).
 
 ## Skill Classification
 
@@ -9,11 +9,14 @@ Every skill is registered in one file — [`SKILLS.md`](SKILLS.md) — with its 
 | Type | Invocation | Description format | Desc budget |
 | --- | --- | --- | --- |
 | passive | Agent auto-triggers by judging the description | `x-<name>`: plain functional description | <= 1024 chars |
-| active | User explicitly invokes by name or keyword; never auto-triggered | `x-<name>`: `Explicit-only:` prefix template + functional description | <= 256 chars |
+| active | User explicitly invokes by name; never auto-triggered | `x-<name>`: the one unified active stub, byte-identical for every active skill | n/a (fixed string) |
+| deprecated | Never invoked, never auto-triggered | `x-<name>`: `DEPRECATED:` label + status line, former description kept in the body | <= 256 chars |
 
-`verify-release.sh` enforces both budgets: an active description is a routing
-label (the prefix template alone costs 119 chars), a passive one is the text the
-agent matches against, so only it gets the larger allowance.
+Active skills route by name, so per-skill description text would be context cost
+with no routing value: the six active skills share one description, and their
+purpose and keywords live in the skill bodies. `verify-release.sh` enforces that
+equality plus the label contract, and the passive budget (the description is the
+text the agent matches against, so it gets the larger allowance).
 
 All skill names start with the `x-` prefix.
 
@@ -25,18 +28,18 @@ xskills/
 │   └── plugin.json       # Plugin manifest (name/description/version/author)
 ├── marketplace.json      # Marketplace manifest (version must match plugin.json)
 ├── kimi.plugin.json      # Kimi plugin manifest (name/version/skills/interface)
-├── SKILLS.md             # Skill registry: one file classifying all skills (passive/active)
+├── SKILLS.md             # Skill registry: one file classifying all skills (passive/active/deprecated)
 ├── skills/
 │   ├── x-better-commit/  # active — commit message title + body rules (draft / rewrite)
 │   │   └── SKILL.md
-│   ├── x-code-clean/     # active — comment/text cleanup (dual extraction + subagent fan-out, secrets included) + style + dead-code checkers (explicit invocation only)
+│   ├── x-code-clean/     # active — comment/text cleanup (dual extraction + subagent fan-out, secrets and semicolons included) + style + dead-code checkers (explicit invocation only)
 │   │   ├── SKILL.md
 │   │   ├── GUIDE.md
 │   │   └── scripts/
 │   │       ├── changed_lines.py
 │   │       ├── checks.py
 │   │       └── checks/   # checker registry (add a checker = 1 file + 1 registration line)
-│   ├── x-code-review/    # active — multi-axis review via subagent cluster (SKILL.md + GUIDE.md)
+│   ├── x-code-review/    # deprecated — archived multi-axis review, do not invoke
 │   ├── x-grilling/       # active — relentless plan/decision stress-test interview
 │   ├── x-humanize-zh/    # active — Chinese de-AI pipeline: scan (fixed patterns + jargon hunt) → adjudicate (R1-R6) → rewrite → verify
 │   │   ├── SKILL.md
@@ -51,7 +54,7 @@ xskills/
 ├── new-version.sh         # Dev tool: scaffold a version (bump markers + CHANGELOG skeleton)
 ├── verify-release.sh      # Dev tool: release gate [0]-[7]
 ├── self-test.sh           # Dev tool: regression suite runner
-├── tests/                 # Regression scenarios (t01-t04, sandbox-isolated)
+├── tests/                 # Regression scenarios (t01-t14, sandbox-isolated)
 ├── AGENTS.md             # Project working guide (AGENTSPACE entry notes)
 ├── CHANGELOG.md          # Release history per version
 └── README.md
@@ -61,13 +64,13 @@ xskills/
 
 | name | type | description | usage |
 | --- | --- | --- | --- |
-| x-better-commit | active | Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "better commit"); never auto-triggered. Draft or rewrite a commit title+body from the staged diff or a commit, then commit or amend. | `x-better-commit`; `x-better-commit --amend`; `x-better-commit <rev>` |
-| x-code-clean | active | Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "comments"); never auto-triggered. Scan a scope (default: uncommitted) for comment residue, secrets, inner imports, unused Python defs; report first. | `x-code-clean [scope in natural language]` |
-| x-code-review | active | Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "review"); never auto-triggered. Five-axis review (correctness, readability, architecture, security, performance) of a diff; apply approved fixes. | `x-code-review`; `x-code-review --range <start>..HEAD` |
-| x-grilling | active | Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "grill me"); never auto-triggered. Interview the user relentlessly about a plan, decision or idea until shared understanding is reached. | `x-grilling <topic>` |
-| x-humanize-zh | active | Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "humanize"); never auto-triggered. Rewrite Chinese text to be human-written: scan, adjudicate, restructure, verify; jargon out, facts & certainty kept. | `x-humanize-zh [pasted text or files]` |
-| x-skills | active | Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "show skills"); never auto-triggered. List this plugin's skills with a one-line description each; --usage <name> shows one skill. | `x-skills`; `x-skills --usage <name>` |
-| x-subagent-orchestration | active | Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "use subagents"); never auto-triggered. Default-to-delegate Agent rules: subagents absorb bulk reading, search, test logs; built-in agents only. | `x-subagent-orchestration` |
+| x-better-commit | active | Active-invocation skill. Never auto-triggered, invoked only when the user names it. The skill body carries purpose and keywords. | `x-better-commit`; `x-better-commit --amend`; `x-better-commit <rev>` |
+| x-code-clean | active | Active-invocation skill. Never auto-triggered, invoked only when the user names it. The skill body carries purpose and keywords. | `x-code-clean [scope in natural language]` |
+| x-code-review | deprecated | DEPRECATED: do not use or invoke. Retired skill, kept as an archive only. The former five-axis review description is preserved in the body. | none (deprecated) |
+| x-grilling | active | Active-invocation skill. Never auto-triggered, invoked only when the user names it. The skill body carries purpose and keywords. | `x-grilling <topic>` |
+| x-humanize-zh | active | Active-invocation skill. Never auto-triggered, invoked only when the user names it. The skill body carries purpose and keywords. | `x-humanize-zh [pasted text or files]` |
+| x-skills | active | Active-invocation skill. Never auto-triggered, invoked only when the user names it. The skill body carries purpose and keywords. | `x-skills`; `x-skills --usage <name>` |
+| x-subagent-orchestration | active | Active-invocation skill. Never auto-triggered, invoked only when the user names it. The skill body carries purpose and keywords. | `x-subagent-orchestration` |
 
 ## Development Process
 
@@ -100,6 +103,7 @@ explicit-only).
 
 | Version | Date | What changed |
 | --- | --- | --- |
+| v0.13.0 | 2026-12-03 | x-code-clean gains the no-semicolon checker: a semicolon in comment/docstring/desc-string text is a finding (prose needs only commas and periods, a semicolon marks compressed clauses), remedy split (③) or delete (②), replacements never carry one; code semicolons out of scope, .md prose stays report-only, code-sample is the one narrow flag; SKILL.md/GUIDE.md document the rule and lose their own semicolons, plugin scripts swept (zero findings on the plugin itself); all six active skills now share one frontmatter description (former per-skill text moved verbatim into the bodies) and the gate enforces that equality instead of a prefix; x-code-review deprecated (DEPRECATED desc, do-not-use banner, former description kept in the body); registry/gate/README/DEVELOPMENT/x-skills add the deprecated type with the label contract enforced both ways; new t14, t04 +3 mutations, t13 active-drift case |
 | v0.12.2 | 2026-12-01 | New description budget enforced by verify-release [5]: active <= 256 chars (routing label; the Explicit-only prefix template alone costs 119), passive <= 1024 (the auto-trigger match text), counted in code points not bytes; all seven active descs compressed 3980 -> 1708 chars (-57%), detail left in SKILL.md bodies; SKILLS.md and README.md descs made byte-identical to the frontmatter; new t13 |
 | v0.12.1 | 2026-11-04 | x-humanize-zh description slimmed ~1,150 -> ~430 chars (SKILL.md frontmatter, SKILLS.md, README table): explicit-only skills need only invocation keywords + one identity line, pipeline detail loads with the skill; behavior unchanged |
 | v0.12.0 | 2026-11-03 | New active skill x-humanize-zh: four-phase Chinese de-AI pipeline (scan -> adjudicate -> rewrite -> verify) fusing Humanizer-zh (fidelity-first hierarchy, 31 checkpoints, file protection) + stop-slop-zh (12 phrase classes, 15 structural fingerprints, rewrite moves, rubric as internal gate) + a new jargon capability (three-signal candidate hunt beyond fixed lists; R1-R6 context rules: legit-term keep / decoration replace / empty-claim flag never fabricate / register / consistency / protection; translationese rewrite table); new scan_zh.py (ASCII source, data-driven patterns, code masking, structure stats: tricolons, attributive chains, passive density, rhythm, heading echo); verify-release [2] gains a narrow CJK exemption for skills/*/references/zh/ (Chinese working data only - instructions and scripts stay ASCII), boundary asserted by t04; new t12 |

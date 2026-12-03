@@ -107,6 +107,12 @@ echo "[5] registry <-> skills/ sync"
 REG="$ROOT/SKILLS.md"
 [ -f "$REG" ] || { echo "  [issue] SKILLS.md registry missing"; issues=$((issues+1)); REG=/dev/null; }
 
+# The one canonical description every active skill must carry, byte-identical.
+# Active skills route by name, so per-skill description text is context cost
+# with no routing value. Change this string only together with all active
+# SKILL.md frontmatters, SKILLS.md, and README.md.
+ACTIVE_DESC="Active-invocation skill. Never auto-triggered, invoked only when the user names it. The skill body carries purpose and keywords."
+
 # every skills/<dir>/SKILL.md: frontmatter name must be x-<dir> and be in registry
 while IFS= read -r f; do
   dir="$(basename "$(dirname "$f")")"
@@ -123,35 +129,46 @@ while IFS= read -r f; do
     echo "  [issue] $dir: '$name' not registered in SKILLS.md"
     issues=$((issues+1))
   fi
-  # classification contract: active rows must carry Explicit-only in description,
-  # passive rows must NOT carry it; registry type must be a valid value.
-  # desc budget: active <= 256 chars (routing label, prefix template eats ~half),
-  # passive <= 1024 chars (the description is the auto-trigger match target).
+  # classification contract: an active row's description is the SAME unified
+  # stub for every active skill (routing happens by name, so per-skill descs are
+  # context cost with no routing value). Passive rows must not carry an active or
+  # deprecated label, and deprecated rows carry a DEPRECATED label.
+  # The registry type must be one of the three values.
+  # desc budget: deprecated <= 256 chars (a routing label), passive <= 1024
+  # chars (the auto-trigger match target).
   # ENVIRON instead of -v: -v processes backslash escapes (repo script discipline).
   desc="$(awk '/^description:/{sub(/^description:[ \t]*/,""); print; exit}' "$f" 2>/dev/null || true)"
   type="$(n="$name" awk '$1=="|" && $2==ENVIRON["n"] {print $4}' "$REG" 2>/dev/null | tr -d ' ')"
   case "$type" in
-    passive|active) ;;
+    passive|active|deprecated) ;;
     "") echo "  [issue] $dir: no type found in SKILLS.md registry"; issues=$((issues+1)); type="invalid" ;;
-    *) echo "  [issue] $dir: registry type '$type' invalid (passive|active)"; issues=$((issues+1)); type="invalid" ;;
+    *) echo "  [issue] $dir: registry type '$type' invalid (passive|active|deprecated)"; issues=$((issues+1)); type="invalid" ;;
   esac
-  case "$desc" in
-    Explicit-only:*)
-      if [ "$type" != "active" ]; then
-        echo "  [issue] $dir: passive skill description must NOT carry 'Explicit-only:' prefix"
+  case "$type" in
+    active)
+      # one canonical string, byte-identical in every active SKILL.md
+      if [ "$desc" != "$ACTIVE_DESC" ]; then
+        echo "  [issue] $dir: active skill description must be the unified active stub"
         issues=$((issues+1))
       fi ;;
-    *)
-      if [ "$type" = "active" ]; then
-        echo "  [issue] $dir: active skill description lacks 'Explicit-only:' prefix"
-        issues=$((issues+1))
-      fi ;;
+    deprecated)
+      case "$desc" in
+        DEPRECATED:*) ;;
+        *) echo "  [issue] $dir: deprecated skill description must start with 'DEPRECATED:'"
+           issues=$((issues+1)) ;;
+      esac ;;
+    passive)
+      case "$desc" in
+        Explicit-only:*|Active-invocation*|DEPRECATED:*)
+          echo "  [issue] $dir: passive skill description must NOT carry an active/deprecated label"
+          issues=$((issues+1)) ;;
+      esac ;;
   esac
   # character count (not bytes): python3 is already a gate dependency and counts
   # UTF-8 code points correctly regardless of the shell locale.
   dlimit=0
   case "$type" in
-    active) dlimit=256 ;;
+    deprecated) dlimit=256 ;;
     passive) dlimit=1024 ;;
   esac
   if [ "$dlimit" -gt 0 ]; then

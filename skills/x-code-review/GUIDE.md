@@ -1,5 +1,9 @@
 # x-code-review Full Standards
 
+**DEPRECATED — do not use.** The `x-code-review` skill is retired. This guide
+is archived with its SKILL.md and is not part of any active process. For
+comment and text cleanup use `x-code-clean`.
+
 Companion to `SKILL.md`: the detailed five-axis questions, the report
 checklist template, and the structural-remedy / change-description standards
 that the skill references. Read this before reviewing when the case is not

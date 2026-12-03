@@ -1,5 +1,65 @@
 # Changelog
 
+## v0.13.0 (2026-12-03)
+
+- New `no-semicolon` checker for `x-code-clean`
+  (`scripts/checks/no_semicolon.py`, registered in the checker table):
+  a semicolon in comment, docstring, or descriptive-string text is a
+  finding, one per line with a hit count, ASCII or fullwidth. Rationale:
+  prose in code needs only commas and periods, so a semicolon marks a line
+  where two clauses were compressed, which is the exact shape the skill
+  deletes. The remedy is a split into two sentences (③) or a delete of the
+  weaker clause (②), and a replacement never introduces a semicolon.
+- The checker stays on comment text on purpose. A semicolon in program code
+  is a statement terminator (C/JS/Go) or a rare Python multi-statement line,
+  and this skill never edits code. Markdown doc prose remains the soft
+  pass's job, report-only. `code-sample` is the only exemption flag
+  (backtick span, fenced block, or a code statement opening right after the
+  hit), and it stays narrow by design: prose closes parentheticals with `)`
+  before a semicolon constantly, so bracket shape is not evidence of code.
+  A missed sample only means the agent judges the line, which is the safe
+  direction.
+- `SKILL.md` gains the semicolon rule section and the checker entry, and was
+  rewritten to the 150-line ceiling with its own semicolons gone. `GUIDE.md`
+  gains "Punctuation: the semicolon rule" (two verdicts with worked examples,
+  exemption flags, report ordering) and the spawn-template digest bullet, and
+  its prose is semicolon-free except the quoted defects.
+- The plugin now follows the rule it enforces. Docstrings and comments in
+  `scripts/*.py` (x-code-clean and x-humanize-zh) were swept, so running the
+  checker over the plugin's own Python reports zero semicolon findings.
+- Active descriptions collapse to one shared stub. All six active skills now
+  carry the same frontmatter description ("Active-invocation skill. Never
+  auto-triggered, invoked only when the user names it. The skill body carries
+  purpose and keywords."), and each former per-skill description moved
+  verbatim into the skill body under "Former description". Rationale: active
+  skills route by name, so six distinct descriptions were permanent context
+  cost with no routing value, since a skill's description loads with the skill
+  list whether or not the skill runs. The former texts all restated what the
+  body already says, so nothing is lost at invocation time.
+- `verify-release.sh` [5] enforces that equality instead of a label prefix: an
+  `active` row whose description differs from the stub fails the gate. The
+  active description budget disappears with it (a fixed string cannot
+  overrun), the passive 1024 budget stays, and a passive row must carry no
+  active or deprecated label. `tests/t13` swaps its active-overrun case for an
+  active-drift case.
+- `x-code-review` is deprecated, not deleted. The frontmatter description is
+  now a `DEPRECATED:` label, the body opens with a do-not-use banner, and the
+  former routing description is preserved verbatim under "Former description"
+  so the classification can be restored without rewriting it. The retired
+  instructions and the archived `GUIDE.md` stay in place behind the banner.
+- The registry gains a third classification. `SKILLS.md`, `README.md`, and
+  `DEVELOPMENT.md` document `deprecated` (never invoked, `DEPRECATED:` label,
+  former description in the body, 256-char budget), and `x-skills` reports such
+  rows as deprecated instead of offering them. The gate checks the label in
+  both directions: a `DEPRECATED:` label requires a `deprecated` row, and a
+  `deprecated` row requires the label.
+- New `tests/t14-no-semicolon.sh` asserts the exact hit set (prose hits,
+  docstring, help string, fullwidth form, `.ini` marker skip, both
+  `code-sample` shapes, and the no-flag control where prose closes a
+  parenthetical). `tests/t04-verify-gate.sh` gains three mutations: a deprecated
+  skill without its label, a `DEPRECATED:` label on an `active` row, and an
+  active description that drifts from the stub. 14 scenarios green.
+
 ## v0.12.2 (2026-12-01)
 
 - All seven active descriptions compressed under a new 256-char budget

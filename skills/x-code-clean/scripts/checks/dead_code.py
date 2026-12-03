@@ -4,14 +4,14 @@ Rule: a module-level function, class, or constant defined in a scope file
 but never referenced anywhere else in the repository's Python code is a
 dead-code candidate.
 
-Candidates come only from the scope files; the reference search always
+Candidates come only from the scope files. The reference search always
 covers every tracked ``*.py`` in the repository (working tree), because
 "use" is a repo-level property.  References are name-based (``ast.Name``
 loads, attribute accesses, import aliases), so a same-named symbol in an
 unrelated module can mask a dead definition — findings are candidates for
 the agent to verify, never verdicts.
 
-Exemptions are reported as flags, not hidden (checkers only find; the user
+Exemptions are reported as flags, not hidden (checkers only find, the user
 decides):
 
 - ``exported``: listed in the module's ``__all__``

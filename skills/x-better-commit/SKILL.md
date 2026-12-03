@@ -1,6 +1,6 @@
 ---
 name: x-better-commit
-description: Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "better commit"); never auto-triggered. Draft or rewrite a commit title+body from the staged diff or a commit, then commit or amend.
+description: Active-invocation skill. Never auto-triggered, invoked only when the user names it. The skill body carries purpose and keywords.
 ---
 
 # Better Commit Messages
@@ -118,3 +118,7 @@ what the docs already promise, so no migration is needed.
 
 Refs: #142
 ```
+
+## Former description (moved out of the frontmatter)
+
+> Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "better commit"); never auto-triggered. Draft or rewrite a commit title+body from the staged diff or a commit, then commit or amend.

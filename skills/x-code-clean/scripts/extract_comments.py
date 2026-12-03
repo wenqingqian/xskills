@@ -17,8 +17,8 @@ Usage:
                                 shape `changed_lines.py` prints:
                                   {"files": {path: [line, ...]}, "whole": [path, ...]}
                                 A file under "files" reports only items whose
-                                line range intersects the listed lines; a file
-                                under "whole" reports everything; a file in
+                                line range intersects the listed lines. A file
+                                under "whole" reports everything. A file in
                                 neither is skipped.  "-" reads stdin, so the
                                 two scripts compose:
                                   changed_lines.py | extract_comments.py \
@@ -27,7 +27,7 @@ Usage:
 
 Output is JSON: [{"file", "line", "line_end", "kind", "text"}, ...]
 kind is one of full_comment / inline_comment / docstring / desc_string
-(docstring and desc_string only reported for Python; desc_string is a plain
+(docstring and desc_string only reported for Python, and desc_string is a plain
 string literal bound to a documentation-carrying name, e.g. help=/description=).
 
 Language coverage:
@@ -39,8 +39,8 @@ Language coverage:
     comment, and multi-line block comments are reported as one item.
 
 Caveats (by design — this is a *candidate* list, the review reads the real
-files anyway): heuristics can misfire; a docstring with one added line is
-reported whole; files under "whole" bypass the line filter entirely.
+files anyway): heuristics can misfire. A docstring with one added line is
+reported whole. Files under "whole" bypass the line filter entirely.
 """
 
 import argparse
@@ -50,7 +50,7 @@ import sys
 import tokenize
 
 # Extension -> (line markers, block pairs).  A line marker also starts a
-# comment mid-line (inline_comment); block pairs are (start, end) strings.
+# comment mid-line (inline_comment). Block pairs are (start, end) strings.
 LANG_COMMENT_STYLES = {
     ".py": ("__python__", None),
     ".c": (["//"], [("/*", "*/")]),
@@ -171,7 +171,7 @@ def extract_from_heuristic(src, line_markers, block_pairs, added_lines=None):
         line = lines[idx]
         if added_lines is not None and lineno not in added_lines:
             # Still track block state on skipped lines so later lines parse
-            # correctly; only the *reporting* is filtered.
+            # correctly. Only the *reporting* is filtered.
             if in_block:
                 end_marker = in_block[1]
                 if end_marker in line:
@@ -262,9 +262,8 @@ def extract_from_source(path, src, added_lines=None):
 def _load_lines_json(spec):
     """Parse a changed_lines.py payload into (filtered_lines, whole_files).
 
-    filtered_lines maps path -> set of line numbers; paths absent from the
-    map but present in "whole" scan without a filter; paths in neither are
-    skipped by the caller.
+    filtered_lines maps path -> set of line numbers. A path listed only under
+    "whole" scans whole, and a path in neither map is skipped by the caller.
     """
     raw = sys.stdin.read() if spec == "-" else open(spec, encoding="utf-8").read()
     data = json.loads(raw)

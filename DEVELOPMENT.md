@@ -6,20 +6,23 @@ Adapted from the proven process of the AGENTSPACE plugin repo
 
 ## Skill Classification (MUST)
 
-Every skill in this plugin is strictly classified into one of two types. The
+Every skill in this plugin is strictly classified into one of three types. The
 classification is managed in ONE file: `SKILLS.md` at the repo root (the
 registry — name / type / description per skill).
 
 | Type | Invocation | name | description |
 | --- | --- | --- | --- |
 | passive | Agent auto-triggers by judging the description | `x-<name>` | plain functional description |
-| active | User explicitly invokes by name or keyword; never auto-triggered | `x-<name>` | `Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords; never auto-triggered.` + functional description |
+| active | User explicitly invokes by name; never auto-triggered | `x-<name>` | the one unified active stub, byte-identical in every active skill (purpose and keywords live in the body) |
+| deprecated | Never invoked, never auto-triggered | `x-<name>` | `DEPRECATED:` label + status line, former routing description preserved in the body |
 
 Rules:
 - Every skill name starts with the `x-` prefix (e.g. `x-code-clean`, `x-skills`).
-- Passive skills let the agent decide via the description; active skills MUST
-  carry the explicit-only prefix template in their description and MUST NOT be
-  auto-triggered.
+- Passive skills let the agent decide via the description; active skills share
+  one description, route by name, and MUST NOT be auto-triggered.
+- A deprecated skill keeps its directory and body as an archive. Its description
+  becomes the `DEPRECATED` label, the former description moves into the body
+  verbatim, and nothing in the plugin presents it as available.
 - Add/update the registry row in `SKILLS.md` for every skill before release;
   `verify-release.sh` enforces registry ↔ `skills/` sync.
 
@@ -31,7 +34,7 @@ xskills/
 │   └── plugin.json       # ZCode plugin manifest (name/description/version/author)
 ├── marketplace.json      # Marketplace manifest (version must match plugin.json)
 ├── kimi.plugin.json      # Kimi plugin manifest (name/version/skills/interface)
-├── SKILLS.md             # Skill registry: one file classifying all skills (passive/active)
+├── SKILLS.md             # Skill registry: one file classifying all skills (passive/active/deprecated)
 ├── skills/
 │   └── <x-name>/
 │       └── SKILL.md      # Skill body: YAML frontmatter (name/description) + instructions
@@ -58,11 +61,13 @@ xskills/
    above):
    - **passive**: describe what the skill does and when to trigger it — the agent
      auto-triggers via this description.
-   - **active**: prefix the description with the explicit-only template
-     (`Explicit-only: invoked ONLY when the user explicitly requests this skill by
-     name or its keywords; never auto-triggered.`) then the functional description.
-     List the known keywords (e.g. "x-skills", "list my skills") inside the
-     description so explicit invocation is recognizable.
+   - **active**: use the one unified active description that every active skill
+     carries (the string is in `SKILLS.md`, byte-identical, no per-skill text).
+     Put the purpose and the known keywords (e.g. "x-skills", "grill me") in the
+     body instead, so nothing routes on the description.
+   - **deprecated**: replace the description with a short `DEPRECATED:` label and
+     copy the former description into the body verbatim, under a
+     "Former description" heading.
 4. **Language policy (MUST)**: all content that will be committed to this repository is
    English only — no Chinese. This includes SKILL.md, README, docs, comments, commit
    messages, and JSON manifests (plugin.json / marketplace.json). (This deliberately

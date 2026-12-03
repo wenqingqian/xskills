@@ -1,6 +1,6 @@
 ---
 name: x-humanize-zh
-description: Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "humanize"); never auto-triggered. Rewrite Chinese text to be human-written: scan, adjudicate, restructure, verify; jargon out, facts & certainty kept.
+description: Active-invocation skill. Never auto-triggered, invoked only when the user names it. The skill body carries purpose and keywords.
 ---
 
 # Humanize Chinese Text
@@ -124,3 +124,7 @@ level 1 or 2 is not made.
 - `references/zh/jargon.md` - jargon signals, context rules, replacement
   table, worked examples (the R1-R6 detail).
 - `references/zh/scenarios.md` - before/after rewrites per genre.
+
+## Former description (moved out of the frontmatter)
+
+> Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "humanize"); never auto-triggered. Rewrite Chinese text to be human-written: scan, adjudicate, restructure, verify; jargon out, facts & certainty kept.

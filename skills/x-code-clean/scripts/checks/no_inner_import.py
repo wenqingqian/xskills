@@ -5,7 +5,7 @@ never inside a function, class, if/for/while, try, or other block.
 
 Legitimate inner imports are downgraded, never hidden: a structural
 signal attaches an exemption flag and the finding becomes an exemption
-candidate — still reported, no hoist proposed; the user decides (same
+candidate — still reported, no hoist proposed. The user decides (same
 contract as the dead-code checker):
 
 - ``typing-only``: inside a module-level ``if TYPE_CHECKING:`` block
@@ -18,14 +18,14 @@ contract as the dead-code checker):
   or the import alias appears as a patch target string in the same file
 - ``circular-guard``: hoisting would close a cycle — the in-repo target
   module transitively module-level-imports the current module (the graph
-  is read from the working tree; external targets cannot be proven and
+  is read from the working tree. External targets cannot be proven and
   are left to the agent)
 - ``heavy-deferral``: a heavy third-party package imported inside a CLI
   entry (``main``/``cli`` function, ``__main__.py``, or the
   ``if __name__ == "__main__"`` guard) to keep startup fast
 
 Unflagged findings are violations. Signals are structural and
-conservative; judgment stays with the agent and the user (GUIDE.md).
+conservative. Judgment stays with the agent and the user (GUIDE.md).
 """
 
 import ast
@@ -73,7 +73,7 @@ def _parent_chain(node):
 
 
 def _describe(parents):
-    # parents is outermost-last; the nearest enclosing construct is the
+    # parents is outermost-last. The nearest enclosing construct is the
     # most useful label for the user.
     for p in parents:
         if isinstance(p, ast.Module):

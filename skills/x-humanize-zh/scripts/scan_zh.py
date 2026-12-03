@@ -3,7 +3,7 @@
 
 Matches the fixed-pattern categories and computes structure statistics
 over Chinese text. All pattern data (the Chinese vocabulary) lives in
-../references/zh/patterns.json; this source file stays ASCII by the
+../references/zh/patterns.json. This source file stays ASCII by the
 repo language policy.
 
 Usage:
@@ -15,7 +15,7 @@ Output: one JSON document on stdout:
   {"files": [{"file", "hits": [...], "structure": [...]}],
    "summary": {"total_hits", "by_category", "structure_flags"}}
 
-Report tool only: exit 0 whether or not anything was found; non-zero
+Report tool only: exit 0 whether or not anything was found. Non-zero
 (exit 2) only on usage/IO/data errors -- fail loudly, never silently
 empty. Hits inside fenced code blocks or inline code spans are masked
 out before matching (protection zones are never findings).
@@ -28,9 +28,9 @@ from pathlib import Path
 
 PATTERNS_PATH = Path(__file__).resolve().parent.parent / "references" / "zh" / "patterns.json"
 
-# CJK constants as escapes: source stays ASCII; the gate scans for literal
+# CJK constants as escapes: source stays ASCII. The gate scans for literal
 # CJK codepoints only. DE = "de5" (attributive particle), BEI = "bei4"
-# (passive marker); sentence/clause terminators are CJK punctuation.
+# (passive marker). Sentence/clause terminators are CJK punctuation.
 DE = "\u7684"
 BEI = "\u88ab"
 SENT_END = "\u3002\uff01\uff1f!?;"
@@ -76,7 +76,7 @@ def mask_line(line):
 
 
 def mask_text(text):
-    """Return (masked_lines, original_lines); fenced code blocks blanked."""
+    """Return (masked_lines, original_lines). Fenced code blocks blanked."""
     out, orig, in_fence = [], text.splitlines(), False
     for line in orig:
         if line.lstrip().startswith("```"):

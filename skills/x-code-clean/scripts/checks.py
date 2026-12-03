@@ -10,9 +10,9 @@ the skill decides the scope, never which checkers run.  Output is JSON:
   [{"checker", "file", "line", "column", "text", "message", ...}, ...]
 
 Git mode reads the *end* commit's snapshot (`git show <end>:<file>`), so
-line numbers match the diff; per-file sources are never read from the
+line numbers match the diff. Per-file sources are never read from the
 working tree in that mode (repo-wide checkers may still consult it).
-Scope is every non-binary text file (null-byte sniff); checkers declaring
+Scope is every non-binary text file (null-byte sniff). Checkers declaring
 ``PYTHON_ONLY = True`` run on ``.py`` files only.
 """
 

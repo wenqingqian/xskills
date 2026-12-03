@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# t13: description budget gate — an active desc (routing label, prefix template
-#      eats ~half the room) must fit 256 chars; a passive desc (the text the
-#      agent matches against) may use up to 1024.
+# t13: description contract — active skills must carry the one unified stub
+#      (byte-identical, no per-skill text), a passive desc (the text the agent
+#      matches against) may use up to 1024 chars.
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 . ./lib.sh
@@ -26,19 +26,20 @@ open(p, "w", encoding="utf-8").write(txt)
 EOF
 }
 
-# --- positive: every shipped desc already fits its budget --------------------
+# --- positive: the shipped descriptors satisfy the contract ------------------
 OUT="$(gate)" || fail "pristine copy should pass:
 $OUT"
 assert_output_contains "$OUT" "[pass] release-ready"
 
-PREFIX='Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords; never auto-triggered.'
+STUB='Active-invocation skill. Never auto-triggered, invoked only when the user names it. The skill body carries purpose and keywords.'
 
-# --- negative 1: an active desc over 256 chars fails -------------------------
-set_desc "$SB/repo/skills/x-skills/SKILL.md" "$PREFIX $(python3 -c 'print("x"*200)')"
+# --- negative 1: an active desc that drifts from the stub fails --------------
+# the stub is one string for every active skill, so even appending a sentence is
+# an issue (and a per-skill desc is exactly what the contract removes)
+set_desc "$SB/repo/skills/x-skills/SKILL.md" "$STUB Extra routing text."
 OUT="$(gate)" || true
 assert_output_contains "$OUT" "[fail]"
-assert_output_contains "$OUT" "x-skills: description"
-assert_output_contains "$OUT" "> 256 (active budget)"
+assert_output_contains "$OUT" "x-skills: active skill description must be the unified active stub"
 cp "$REPO/skills/x-skills/SKILL.md" "$SB/repo/skills/x-skills/SKILL.md"
 
 # --- negative 2: the same 300-char desc passes when the type is passive ------

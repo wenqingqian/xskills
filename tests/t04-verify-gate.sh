@@ -19,14 +19,19 @@ OUT="$(gate)" || fail "pristine copy should pass:
 $OUT"
 assert_output_contains "$OUT" "[pass] release-ready"
 
-# --- negative 1: active skill without Explicit-only prefix fails ------------
-sed -i '' 's/^description: Explicit-only:/description:/' \
-  "$SB/repo/skills/x-skills/SKILL.md"
+# --- negative 1: an active skill with a per-skill description fails ---------
+# active skills share one stub, byte-identical, so any drift is an issue
+python3 - "$SB/repo/skills/x-skills/SKILL.md" <<'EOF'
+import re, sys
+p = sys.argv[1]
+txt = open(p, encoding="utf-8").read()
+txt = re.sub(r"^description: .*$", "description: Active-invocation skill. List skills.", txt, count=1, flags=re.M)
+open(p, "w", encoding="utf-8").write(txt)
+EOF
 OUT="$(gate)" || true
 assert_output_contains "$OUT" "[fail]"
-assert_output_contains "$OUT" "x-skills: active skill description lacks 'Explicit-only:' prefix"
-sed -i '' 's/^description:/description: Explicit-only:/' \
-  "$SB/repo/skills/x-skills/SKILL.md"
+assert_output_contains "$OUT" "x-skills: active skill description must be the unified active stub"
+cp "$REPO/skills/x-skills/SKILL.md" "$SB/repo/skills/x-skills/SKILL.md"
 
 # --- negative 2: version mismatch (plugin.json only) fails -------------------
 python3 - "$SB/repo" <<'EOF'
@@ -81,9 +86,28 @@ sed -i '' 's/^description:/description: Explicit-only: /' \
   "$SB/repo/skills/x-tmp-passive/SKILL.md"
 OUT="$(gate)" || true
 assert_output_contains "$OUT" "[fail]"
-assert_output_contains "$OUT" "x-tmp-passive: passive skill description must NOT carry 'Explicit-only:' prefix"
+assert_output_contains "$OUT" "x-tmp-passive: passive skill description must NOT carry an active/deprecated label"
 rm -rf "$SB/repo/skills/x-tmp-passive"
 sed -i '' '/| x-tmp-passive |/d' "$SB/repo/SKILLS.md"
+
+# --- negative 5b: deprecated skill without the DEPRECATED label fails --------
+# x-code-review ships as the registry's deprecated row; strip its label and the
+# gate must reject the row's description contract
+cp "$SB/repo/skills/x-code-review/SKILL.md" "$SB/x-code-review.SKILL.md.keep"
+sed -i '' 's/^description: DEPRECATED:/description: Old label:/' \
+  "$SB/repo/skills/x-code-review/SKILL.md"
+OUT="$(gate)" || true
+assert_output_contains "$OUT" "[fail]"
+assert_output_contains "$OUT" "x-code-review: deprecated skill description must start with 'DEPRECATED:'"
+cp "$SB/x-code-review.SKILL.md.keep" "$SB/repo/skills/x-code-review/SKILL.md"
+
+# --- negative 5c: a DEPRECATED label on a non-deprecated type fails ---------
+# the row says active, so the description must be the unified active stub
+sed -i '' 's/| x-code-review | deprecated |/| x-code-review | active |/' "$SB/repo/SKILLS.md"
+OUT="$(gate)" || true
+assert_output_contains "$OUT" "[fail]"
+assert_output_contains "$OUT" "x-code-review: active skill description must be the unified active stub"
+cp "$REPO/SKILLS.md" "$SB/repo/SKILLS.md"
 
 # --- negative 6: kimi manifest contract violation fails ----------------------
 python3 - "$SB/repo" <<'EOF'

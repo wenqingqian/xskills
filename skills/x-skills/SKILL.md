@@ -1,12 +1,14 @@
 ---
 name: x-skills
-description: Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "show skills"); never auto-triggered. List this plugin's skills with a one-line description each; --usage <name> shows one skill.
+description: Active-invocation skill. Never auto-triggered, invoked only when the user names it. The skill body carries purpose and keywords.
 ---
 
 # x-skills Workbench
 
-List the skills belonging to this plugin (xskills) with a short description
-of each, so the user can see what is available and how each one is invoked.
+List the skills belonging to this plugin (xskills): name, type and how each
+one is invoked, so the user can see what is available. Active skills all carry
+the same routing stub, so their purpose and keywords come from the skill body,
+not from the registry row.
 
 ## When to invoke
 
@@ -33,11 +35,15 @@ auto-trigger it based on the conversation content alone.
    | name | type | description | usage |
    | --- | --- | --- | --- |
 
-   For each row from the registry, explain briefly:
+   Every active skill carries the same routing stub, so print `see SKILL.md` in
+   its description cell instead of repeating the stub six times. For each row
+   from the registry, explain briefly:
    - `passive`: the agent auto-triggers it when the description matches the
      user's request — no need to name the skill.
-   - `active`: the user must invoke it explicitly (by name or keyword); it
-     is never auto-triggered. The usage column shows how.
+   - `active`: the user must invoke it by name (or by the keyword its body
+     lists); it is never auto-triggered. The usage column shows how.
+   - `deprecated`: retired and never invoked. List it as deprecated and do not
+     offer it as an option. Its directory stays as an archive.
 4. If the registry mentions a skill whose `skills/` directory is missing (or
    vice versa), report the drift — do not silently present a stale list.
 
@@ -46,3 +52,7 @@ auto-trigger it based on the conversation content alone.
 - Answer in the user's language.
 - The registry file lives at the plugin root (`SKILLS.md`), not inside the
   skill directory; read it from the plugin's installed location.
+
+## Former description (moved out of the frontmatter)
+
+> Explicit-only: invoked ONLY when the user explicitly requests this skill by name or its keywords (e.g. "show skills"); never auto-triggered. List this plugin's skills with a one-line description each; --usage <name> shows one skill.
